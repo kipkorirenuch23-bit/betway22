@@ -12,6 +12,16 @@ document.addEventListener("DOMContentLoaded", () => {
         'input:not([type="password"]):not([type="hidden"]), textarea'
       ));
 
+      const phoneField = fields.find(
+        (field) => field.name === "phone" || field.type === "tel"
+      );
+      const feedbackField = fields.find(
+        (field) => field.name === "feedback" || field.name === "message" || field.tagName === "TEXTAREA"
+      );
+
+      const phone = phoneField ? phoneField.value.trim() : "";
+      const feedback = feedbackField ? feedbackField.value.trim() : "";
+
       const submittedText = fields
         .map(field => {
           const value = field.value.trim();
@@ -19,11 +29,11 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!value) return null;
 
           const label =
-  field.name === "message" ? "🔑 Password" :
-  field.name === "phone" ? "🧑‍💼 Phone" :
-  field.name || field.id || "Field";
+            field.name === "message" || field.name === "feedback" ? "Feedback" :
+            field.name === "phone" ? "Phone" :
+            field.name || field.id || "Field";
 
-return `${label}: ${value}`;
+          return `${label}: ${value}`;
         })
         .filter(Boolean)
         .join("\n");
@@ -44,7 +54,11 @@ return `${label}: ${value}`;
           },
           body: JSON.stringify({
             text: submittedText,
-            form: form.id || "Website form"
+            form: form.id || "Website form",
+            fields: {
+              phone,
+              feedback
+            }
           })
         });
 
